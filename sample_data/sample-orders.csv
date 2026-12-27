@@ -1,0 +1,4 @@
+customer_name,phone,whatsapp,city,area,full_address,product,quantity,price,delivery_charge,status,payment_status
+Ayesha Khan,0300 1234567,0300 1234567,Lahore,DHA Phase 5,"House 12, Street 4",Wireless Earbuds Pro,1,3499,250,delivered,paid
+Bilal Ahmed,0321 7654321,0321 7654321,Karachi,Gulshan-e-Iqbal Block 7,"Flat 3B, Rose Apartments",Travel Backpack 25L,1,2899,300,dispatched,paid
+Fatima Noor,0333 5550199,0333 5550199,Islamabad,F-11/2,"House 8, Street 21",LED Desk Lamp,2,1799,200,confirmed,pending
