@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OrderDesk — WhatsApp Order Manager</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23075e54'/><text x='50' y='66' font-size='42' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>OD</text></svg>">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">OD</div>
+    <div><h1>OrderDesk</h1><p>WhatsApp Order Manager · <span class="urdu">Har order, ek jagah</span></p></div>
+  </div>
+  <div class="top-actions">
+    <span class="shop-chip">Noor Mart (Sample Shop)</span>
+    <button id="lang-btn" class="btn ghost" type="button">اردو / EN</button>
+    <a class="btn ghost" href="/export.xlsx" id="export-btn">⬇ Excel Export</a>
+    <button id="new-order-btn" class="btn primary" type="button">+ <span data-i18n="newOrder">New Order</span></button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div>
+      <h2 data-i18n="heroTitle">Online-shop orders, without the notebook chaos.</h2>
+      <p data-i18n="heroSub">Add an order, move it from New → Confirmed → Dispatched → Delivered, print the invoice, and message the customer on WhatsApp in one tap.</p>
+    </div>
+    <div class="hero-badge">Day 8 · 7 Days of<br>Business Automation</div>
+  </section>
+
+  <section id="stats" class="stats"></section>
+
+  <section class="grid">
+    <div class="card">
+      <h3 data-i18n="statusChart">Orders by status</h3>
+      <div id="status-chart"></div>
+    </div>
+    <div class="card">
+      <h3 data-i18n="cityChart">Orders by city</h3>
+      <div id="city-chart"></div>
+    </div>
+    <div class="card">
+      <h3 data-i18n="topProducts">Top products (revenue)</h3>
+      <div id="product-chart"></div>
+    </div>
+  </section>
+
+  <section class="card orders-card">
+    <div class="orders-head">
+      <h3><span data-i18n="orders">Orders</span> <span id="order-count" class="muted"></span></h3>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Search name, city, product, order no…">
+        <select id="status-filter">
+          <option value="">All statuses</option><option value="new">New</option>
+          <option value="confirmed">Confirmed</option><option value="dispatched">Dispatched</option>
+          <option value="delivered">Delivered</option><option value="cancelled">Cancelled</option>
+        </select>
+        <button id="reset-btn" class="btn ghost small" type="button">Reset sample data</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Order</th><th>Customer</th><th>Product</th><th>Total</th>
+      <th>Payment</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="orders-body"></tbody>
+    </table></div>
+    <p class="note">Demo data is fictional sample data and resets on restart — no real customer information is stored.
+    WhatsApp buttons open official wa.me links with a pre-filled message that you review and send yourself.</p>
+  </section>
+</main>
+
+<div id="order-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <form id="order-form" class="modal-card">
+    <div class="modal-head"><h3 data-i18n="addOrder">Add new order</h3>
+      <button type="button" class="icon-btn" data-close>✕</button></div>
+    <div class="form-grid">
+      <label>Customer name *<input name="customer_name" required placeholder="e.g. Ayesha Khan"></label>
+      <label>Phone *<input name="phone" required placeholder="0300 1234567"></label>
+      <label>WhatsApp<input name="whatsapp" placeholder="Same as phone if blank"></label>
+      <label>City *<input name="city" required placeholder="e.g. Lahore"></label>
+      <label>Sector / Block / Area<input name="area" placeholder="e.g. DHA Phase 5"></label>
+      <label>Full address *<input name="full_address" required placeholder="House, street…"></label>
+      <label class="wide">Product *<input name="product" required placeholder="e.g. Wireless Earbuds Pro"></label>
+      <label>Quantity<input name="quantity" type="number" min="1" value="1" required></label>
+      <label>Unit price (Rs.) *<input name="price" type="number" min="1" step="any" required placeholder="3499"></label>
+      <label>Delivery charge (Rs.)<input name="delivery_charge" type="number" min="0" step="any" value="250"></label>
+      <label>Payment status<select name="payment_status">
+        <option value="pending">Pending</option><option value="paid">Paid</option></select></label>
+      <label class="total-box">Total <strong id="form-total">Rs. 0</strong>
+        <small>Delivery estimate: 3–5 working days</small></label>
+    </div>
+    <p id="form-error" class="error"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" data-close>Cancel</button>
+      <button type="submit" class="btn primary" id="save-order">Save order</button>
+    </div>
+  </form>
+</div>
+
+<div id="wa-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card wa-card">
+    <div class="modal-head"><h3>WhatsApp message preview</h3>
+      <button type="button" class="icon-btn" data-close>✕</button></div>
+    <p class="muted" id="wa-to"></p>
+    <div class="wa-bubble" id="wa-message"></div>
+    <p class="note">This opens WhatsApp with the message pre-filled. You review it and press send — nothing is sent automatically.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn ghost" data-close>Close</button>
+      <a id="wa-open" class="btn whatsapp" target="_blank" rel="noopener">Open in WhatsApp ↗</a>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<footer>Built by <strong>Zohaib Ullah</strong> — Full-Stack Developer · React · Node · Django · Flutter ·
+<a href="https://github.com/Zohaibullah19" target="_blank" rel="noopener">github.com/Zohaibullah19</a></footer>
+<script src="/static/app.js"></script>
+</body></html>
