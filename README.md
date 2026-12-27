@@ -41,7 +41,7 @@ with a ready-made message that matches the order's status.
 
 ## Demo
 
-Live demo: _link added after deployment_ (free tier — the first load may
+Live demo: https://whatsapp-order-manager-zjal.onrender.com (free tier — the first load may
 take ~30s while the demo wakes up). It starts with 8 sample orders for a
 fictional shop; add your own test order, change its status, and tap
 **WhatsApp** to see the message preview.
